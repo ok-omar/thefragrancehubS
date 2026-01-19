@@ -6,11 +6,41 @@ require_once __DIR__ . '/../models/DAO/user/update.php';
 require_once __DIR__ . '/../models/DAO/user/delete.php';
 require_once __DIR__ . '/common.php';
 
+$tries = $_SESSION['login_tries'] ?? 0;
 
 $error = '';
 $success = '';
 $form_data = [];
 
+// Function to verify reCAPTCHA
+function verifyCaptcha($response) {
+    $secretKey = "6Lc8VkgsAAAAACch7AcLbRrrBjA-a2M4xD-xTY8X"; 
+    $verifyURL = 'https://www.google.com/recaptcha/api/siteverify';
+    
+    $data = [
+        'secret' => $secretKey,
+        'response' => $response,
+        'remoteip' => $_SERVER['REMOTE_ADDR']
+    ];
+    
+    $options = [
+        'http' => [
+            'method' => 'POST',
+            'header' => 'Content-Type: application/x-www-form-urlencoded',
+            'content' => http_build_query($data)
+        ]
+    ];
+    
+    $context = stream_context_create($options);
+    $result = file_get_contents($verifyURL, false, $context);
+    
+    if ($result === false) {
+        return false;
+    }
+    
+    $responseData = json_decode($result);
+    return $responseData->success ?? false;
+}
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $action = $_POST['action'] ?? '';
@@ -18,6 +48,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($action === 'login') {
         $username = trim($_POST['username'] ?? '');
         $password = $_POST['password'] ?? '';
+        $remember_me = isset($_POST['remember_me']);
         
         // Save form data to repopulate
         $form_data['username'] = $username;
@@ -25,29 +56,84 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if (empty($username) || empty($password)) {
             $error = 'Please fill in all fields';
         } else {
-            // Get user from database
-            $user = getUserByUsername($username);
-            
-            if ($user && password_verify($password, $user['password_hash'])) {
-                // Regenerate session ID for security
-                session_regenerate_id(true);
-                $new_session_id = session_id();
+            // Check if captcha is required (3 or more failed attempts)
+            if ($tries >= 3) {
+                $captchaResponse = $_POST['g-recaptcha-response'] ?? '';
                 
-                // Update session in database
-                setNewUserSessionId($user['id'], $new_session_id);
-                
-                // Set session variables
-                $_SESSION['user_id'] = $user['id'];
-                $_SESSION['username'] = $username;
-
-                // set the cookie to help handle the sesison expiration
-                setcookie('NON_FRESH_SESS', '1', 2147483647, "/");
-                
-                // Redirect to charts page
-                header("Location: index.php?action=charts");
-                exit;
+                if (empty($captchaResponse)) {
+                    $error = 'Please complete the reCAPTCHA verification';
+                } elseif (!verifyCaptcha($captchaResponse)) {
+                    $error = 'reCAPTCHA verification failed. Please try again.';
+                    $tries += 1;
+                    $_SESSION['login_tries'] = $tries;
+                } else {
+                    // Captcha verified, proceed with login
+                    $user = getUserByUsername($username);
+                    
+                    if ($user && password_verify($password, $user['password_hash'])) {
+                        // Successful login - reset tries
+                        session_regenerate_id(true);
+                        $new_session_id = session_id();
+                        
+                        setNewUserSessionId($user['id'], $new_session_id);
+                        
+                        $_SESSION['user_id'] = $user['id'];
+                        $_SESSION['username'] = $username;
+                        $_SESSION['login_tries'] = 0;
+                        
+                        setcookie('NON_FRESH_SESS', '1', time() + 3600, "/");
+                        
+                        if ($remember_me) {
+                            $remember_token = bin2hex(random_bytes(32));
+                            setRememberToken($user['id'], $remember_token);
+                            setcookie('remember_me', $remember_token, time() + (30 * 24 * 60 * 60), "/", "", false, true);
+                            setcookie('remember_user', $user['id'], time() + (30 * 24 * 60 * 60), "/", "", false, true);
+                        } else {
+                            setcookie('remember_me', '', time() - 3600, "/");
+                            setcookie('remember_user', '', time() - 3600, "/");
+                        }
+                        
+                        header("Location: index.php?action=charts");
+                        exit;
+                    } else {
+                        $error = "Invalid username or password";
+                        $tries += 1;
+                        $_SESSION['login_tries'] = $tries;
+                    }
+                }
             } else {
-                $error = "Invalid username or password";
+                // Less than 3 tries - no captcha required
+                $user = getUserByUsername($username);
+                
+                if ($user && password_verify($password, $user['password_hash'])) {
+                    session_regenerate_id(true);
+                    $new_session_id = session_id();
+                    
+                    setNewUserSessionId($user['id'], $new_session_id);
+                    
+                    $_SESSION['user_id'] = $user['id'];
+                    $_SESSION['username'] = $username;
+                    $_SESSION['login_tries'] = 0;
+
+                    setcookie('NON_FRESH_SESS', '1', time() + 3600, "/");
+                    
+                    if ($remember_me) {
+                        $remember_token = bin2hex(random_bytes(32));
+                        setRememberToken($user['id'], $remember_token);
+                        setcookie('remember_me', $remember_token, time() + (30 * 24 * 60 * 60), "/", "", false, true);
+                        setcookie('remember_user', $user['id'], time() + (30 * 24 * 60 * 60), "/", "", false, true);
+                    } else {
+                        setcookie('remember_me', '', time() - 3600, "/");
+                        setcookie('remember_user', '', time() - 3600, "/");
+                    }
+                    
+                    header("Location: index.php?action=charts");
+                    exit;
+                } else {
+                    $error = "Invalid username or password";
+                    $tries += 1;
+                    $_SESSION['login_tries'] = $tries;
+                }
             }
         }
         
@@ -100,10 +186,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $_SESSION['username'] = $username;
 
                     // set the cookie to help handle the sesison expiration
-                    setcookie('NON_FRESH_SESS', '1', 2147483647, "/");
+                    setcookie('NON_FRESH_SESS', '1', time() + 3600, "/");
 
                     // Redirect to the charts page
-                    header("Location: ../../index.php?action=charts");
+                    header("Location: index.php?action=charts");
                     exit;
                 } else {
                     $error = 'Registration failed. Please try again.';

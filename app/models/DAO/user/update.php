@@ -13,6 +13,27 @@ function setNewUserSessionId($id, $new_session_id){
     return $stmt->rowCount() > 0;
 }
 
+function setRememberToken($user_id, $token) {
+    global $pdo;
+    
+    $stmt = $pdo->prepare("UPDATE users SET remember_token = :token WHERE id = :user_id");
+    $stmt->execute([
+        ":token" => $token,
+        ":user_id" => $user_id
+    ]);
+    
+    return $stmt->rowCount() > 0;
+}
+
+function clearRememberToken($user_id) {
+    global $pdo;
+    
+    $stmt = $pdo->prepare("UPDATE users SET remember_token = NULL WHERE id = :user_id");
+    $stmt->execute([":user_id" => $user_id]);
+    
+    return $stmt->rowCount() > 0;
+}
+
 
 
 ?>

@@ -1,13 +1,11 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Login / Register</title>
-<link rel="stylesheet" href="public/styles/auth.css">
-<style>
- 
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login / Register</title>
+  <link rel="stylesheet" href="public/styles/auth.css">
+  <script src="https://www.google.com/recaptcha/api.js" async defer></script>
 </head>
 <body>
   <header>
@@ -34,7 +32,7 @@
           <?php echo htmlspecialchars($success); ?>
         </div>
       <?php endif; ?>
-
+      <!-- login form -->
       <form method="POST" action="" id="login" role="tabpanel" aria-labelledby="login-tab" class="<?php echo $action === 'login' ? 'active' : ''; ?>">
         <input type="hidden" name="action" value="login">
         <input type="text" name="username" placeholder="Username" aria-label="Username" value="<?= htmlspecialchars($form_data['username'] ?? '') ?>" required style="margin-top: 30px;"/>
@@ -47,10 +45,18 @@
             </svg>
           </button>
         </div>
-        <a href="../../index.php?action=resetpassword">Forgot password?</a>
+        <div id="login-extra-actions">
+          <a href="../../index.php?action=resetpassword">Forgot password?</a>
+          <label class="checkbox">
+            <input type="checkbox" name="remember_me" id="remember-me" <?= !empty($form_data['remember_me']) ? 'checked' : '' ?>/> Remember me
+          </label>
+        </div>
+        <?php if (isset($_SESSION['login_tries']) && $_SESSION['login_tries'] >= 3): ?>
+            <div class="g-recaptcha" data-sitekey="6Lc8VkgsAAAAAOfWrWsJbiPyDuMpD1uV5Zhz04oZ"></div>
+        <?php endif; ?>
         <button class="btn" type="submit" style="margin-top: 30px;">LOGIN</button>
       </form>
-
+      <!-- register form -->
       <form method="POST" action="" id="register" role="tabpanel" aria-labelledby="register-tab" class="<?php echo $action === 'register' ? 'active' : ''; ?>">
         <input type="hidden" name="action" value="register">
         <input type="text" name="username" placeholder="Username" aria-label="Username" value="<?= htmlspecialchars($form_data['username'] ?? '') ?>" required />
@@ -129,6 +135,10 @@
   const tosCheckbox = document.getElementById('tos-checkbox');
   const signupBtn = document.getElementById('signup-btn');
   
+  tosCheckbox.addEventListener('change', () => {
+    signupBtn.disabled = !tosCheckbox.checked;
+  });
+
   tosCheckbox.addEventListener('change', () => {
     signupBtn.disabled = !tosCheckbox.checked;
   });

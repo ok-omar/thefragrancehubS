@@ -48,6 +48,12 @@ body {
     min-height: 400px;
 }
 
+#login-extra-actions {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+}
+
 .tabs {
     display: flex;
     border-bottom: 1px solid #aaa;

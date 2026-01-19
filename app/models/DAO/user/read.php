@@ -58,4 +58,12 @@ function getUserById($id){
     return $stmt->fetch(PDO::FETCH_ASSOC);
 }
 
+function getUserByRememberToken($token) {
+    global $pdo;
+    
+    $stmt = $pdo->prepare("SELECT * FROM users WHERE remember_token = :token LIMIT 1");
+    $stmt->execute([":token" => $token]);
+    
+    return $stmt->fetch(PDO::FETCH_ASSOC);
+}
 ?>
