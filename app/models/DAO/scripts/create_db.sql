@@ -23,3 +23,5 @@ CREATE TABLE users (
     password_hash VARCHAR(255) NOT NULL,
     session VARCHAR(255) UNIQUE
 );
+
+ALTER TABLE users ADD COLUMN remember_token VARCHAR(255) DEFAULT NULL;
