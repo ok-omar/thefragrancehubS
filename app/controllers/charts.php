@@ -4,11 +4,13 @@ require_once __DIR__ . '/../models/DAO/user/read.php';
 require_once __DIR__ . '/../models/DAO/fragrance/read.php';
 require_once __DIR__ . '/common.php';
 
-// Send to session expired if the user is no longer logged in
-if (!isLoggedIn() && isset($_COOKIE['NON_FRESH_SESS'])) {
-    session_destroy();
-    header("Location: ../../index.php?action=session_expired");
-    exit;
+
+$search = false;
+
+// check if the user searched
+if (isset($_POST["search"])) {
+    $search = true;
+    $search_term = $_POST["search"];
 }
 
 // Get the order of fragrances in the page
@@ -49,6 +51,21 @@ $current_page = min($current_page, $pages);
 // Calculate the fragrance range to get from the database
 $start = ($current_page - 1) * $rows_per_page;
 $fragrances = getFragranceInRange($pdo, $start, $rows_per_page, $fragrance_order);
+
+if (strlen($search) > 0) {
+    $fragrances = searchFragrances($fragrances, strtolower($search_term));
+}
+
+function searchFragrances($fragrances, $search_string) {
+    $filteredArray = []; 
+    foreach ($fragrances as $fragrance) {
+        if (str_contains(strtolower($fragrance['name']), $search_string) ||
+            str_contains(strtolower($fragrance['brand']), $search_string)) {
+            $filteredArray[] = $fragrance; 
+        }
+    }
+    return $filteredArray;
+}
 
 require __DIR__ . '/../views/charts.view.php';
 
