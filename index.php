@@ -72,6 +72,9 @@ switch ($action) {
     case "register":
         require 'app/controllers/auth.php';
         break;
+    case "admin":
+        require 'app/controllers/admin.php';
+        break;
 
     case "resetpassword":
         require 'app/controllers/resetpassword.php';
@@ -84,7 +87,11 @@ switch ($action) {
     case 'session_expired':
         header('Location: app/controllers/expired.php');
         exit;
-
+    
+    case 'profile':
+        require 'app/controllers/profile.php';
+        break;
+    
     default:
         require 'index.view.php';
         break;
