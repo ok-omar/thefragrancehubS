@@ -34,6 +34,34 @@ function clearRememberToken($user_id) {
     return $stmt->rowCount() > 0;
 }
 
+function updateUsername($user_id, $new_username) {
+    global $pdo;
+    
+    // Check if username already exists
+    $stmt = $pdo->prepare("SELECT id FROM users WHERE username = :username AND id != :user_id");
+    $stmt->execute([
+        ":username" => $new_username,
+        ":user_id" => $user_id
+    ]);
+    
+    if ($stmt->fetch()) {
+        return ['success' => false, 'error' => 'Username already exists'];
+    }
+    
+    // Update username
+    $stmt = $pdo->prepare("UPDATE users SET username = :username WHERE id = :user_id");
+    $stmt->execute([
+        ":username" => $new_username,
+        ":user_id" => $user_id
+    ]);
+    
+    if ($stmt->rowCount() > 0) {
+        return ['success' => true];
+    }
+    
+    return ['success' => false, 'error' => 'Failed to update username'];
+}
+
 
 
 ?>
