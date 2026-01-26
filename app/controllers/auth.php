@@ -79,6 +79,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         
                         $_SESSION['user_id'] = $user['id'];
                         $_SESSION['username'] = $username;
+                        $_SESSION['user_isAdmin'] = (bool)($user['isAdmin'] ?? false);
                         $_SESSION['login_tries'] = 0;
                         
                         setcookie('NON_FRESH_SESS', '1', time() + 3600, "/");
@@ -113,6 +114,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     
                     $_SESSION['user_id'] = $user['id'];
                     $_SESSION['username'] = $username;
+                    $_SESSION['user_isAdmin'] = (bool)($user['isAdmin'] ?? false);
                     $_SESSION['login_tries'] = 0;
 
                     setcookie('NON_FRESH_SESS', '1', time() + 3600, "/");
@@ -184,6 +186,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 if ($user_id) {
                     $_SESSION['user_id'] = $user_id;
                     $_SESSION['username'] = $username;
+                    $_SESSION['user_isAdmin'] = false;
 
                     // set the cookie to help handle the sesison expiration
                     setcookie('NON_FRESH_SESS', '1', time() + 3600, "/");

@@ -21,7 +21,7 @@ CREATE TABLE users (
     username VARCHAR(100) NOT NULL UNIQUE,
     email VARCHAR(255) NOT NULL UNIQUE,
     password_hash VARCHAR(255) NOT NULL,
-    session VARCHAR(255) UNIQUE
+    session VARCHAR(255) UNIQUE,
+    remember_token VARCHAR(255) DEFAULT NULL,
+    isAdmin BOOLEAN DEFAULT FALSE
 );
-
-ALTER TABLE users ADD COLUMN remember_token VARCHAR(255) DEFAULT NULL;

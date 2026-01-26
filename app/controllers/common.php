@@ -29,6 +29,7 @@ if (!isset($_SESSION['user_id']) && isset($_COOKIE['remember_me']) && isset($_CO
         // Set session variables
         $_SESSION['user_id'] = $user['id'];
         $_SESSION['username'] = $user['username'];
+        $_SESSION['user_isAdmin'] = (bool)($user['isAdmin'] ?? false);
         $_SESSION['LAST_ACTIVITY'] = time();
         
         // Set the NON_FRESH_SESS cookie
@@ -60,6 +61,7 @@ function isLoggedIn() {
         if (!$user || $user['session'] !== session_id()) {
             return false;
         }        
+        $_SESSION['user_isAdmin'] = (bool)($user['isAdmin'] ?? false);
         return true;
     }
     return false;
@@ -71,5 +73,32 @@ function requireLogin() {
         header("Location: ../../index.php?action=login");
         exit;
     }
+}
+
+function isAdmin() {
+    if (!isset($_SESSION['user_id'])) {
+        return false;
+    }
+    
+    $currentUser = getUserById($_SESSION['user_id']);
+    if (!$currentUser) {
+        return false;
+    }
+    
+    return (bool)($currentUser['isAdmin'] ?? false);
+}
+
+// Function to check if user is admin and redirect if not
+function requireAdmin() {
+    requireLogin();
+    
+    $currentUser = getUserById($_SESSION['user_id']);
+    if (!$currentUser || !$currentUser['isAdmin']) {
+        header("Location: ../../index.php?action=charts");
+        exit;
+    }
+    
+    $_SESSION['user_isAdmin'] = (bool)$currentUser['isAdmin'];
+    return $currentUser;
 }
 ?>

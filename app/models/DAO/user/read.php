@@ -40,6 +40,13 @@ function getUserIdByUsername($username){
     return $result ? $result['id'] : null; 
 }
 
+function getAllUsers(){
+    global $pdo;
+
+    $stmt = $pdo->query("SELECT id, username, email, isAdmin FROM users ORDER BY id ASC");
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+}
+
 function getUserByUsername($username){
     global $pdo;
     
