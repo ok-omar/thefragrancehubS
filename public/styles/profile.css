@@ -99,10 +99,45 @@ body {
 /* Page Title */
 .auth-box h2 {
     text-align: center;
-    margin-bottom: 30px;
+    margin-bottom: 20px;
     color: #5c3b1e;
     font-size: 1.8rem;
     font-weight: 600;
+}
+
+/* Tabs */
+.tabs {
+    display: flex;
+    border-bottom: 1px solid #aaa;
+    margin-bottom: 25px;
+}
+
+.tab {
+    flex: 1;
+    text-align: center;
+    padding: 10px 0;
+    cursor: pointer;
+    transition: background 0.2s;
+    background: transparent;
+    border: none;
+    font-size: 14px;
+    font-weight: 500;
+    color: #333;
+}
+
+.tab:hover {
+    background: rgba(0, 0, 0, 0.05);
+}
+
+.tab:focus {
+    outline: 2px solid #5c3b1e;
+    outline-offset: -2px;
+}
+
+.tab.active {
+    border-bottom: 2px solid #5c3b1e;
+    font-weight: 600;
+    color: #5c3b1e;
 }
 
 /* Messages */
@@ -128,10 +163,14 @@ body {
 
 /* Form Styles */
 form {
-    display: flex;
+    display: none;
     flex-direction: column;
-    gap: 20px;
+    gap: 15px;
     margin-top: 20px;
+}
+
+form.active {
+    display: flex;
 }
 
 .form-group {
@@ -174,8 +213,50 @@ input[type="text"]:disabled {
     border-color: #ddd;
 }
 
-input[type="text"]::placeholder {
+input[type="text"]::placeholder,
+input[type="password"]::placeholder {
     color: #999;
+}
+
+/* Password Field with Toggle */
+.password-field {
+    position: relative;
+    width: 100%;
+}
+
+.toggle-eye {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    cursor: pointer;
+    user-select: none;
+    width: 24px;
+    height: 24px;
+    padding: 2px;
+    background: transparent;
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.toggle-eye svg {
+    width: 20px;
+    height: 20px;
+    pointer-events: none;
+    color: #666;
+}
+
+.toggle-eye:focus {
+    outline: 2px solid #5c3b1e;
+    outline-offset: 2px;
+    border-radius: 4px;
+}
+
+.toggle-eye:hover {
+    background: rgba(0, 0, 0, 0.1);
+    border-radius: 4px;
 }
 
 /* Button Styles */

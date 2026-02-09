@@ -62,6 +62,36 @@ function updateUsername($user_id, $new_username) {
     return ['success' => false, 'error' => 'Failed to update username'];
 }
 
-
+function updatePassword($user_id, $current_password, $new_password) {
+    global $pdo;
+    
+    // Get current password hash
+    $stmt = $pdo->prepare("SELECT password_hash FROM users WHERE id = :user_id");
+    $stmt->execute([":user_id" => $user_id]);
+    $user = $stmt->fetch(PDO::FETCH_ASSOC);
+    
+    if (!$user) {
+        return ['success' => false, 'error' => 'User not found'];
+    }
+    
+    // Verify current password
+    if (!password_verify($current_password, $user['password_hash'])) {
+        return ['success' => false, 'error' => 'Current password is incorrect'];
+    }
+    
+    // Hash new password and update
+    $hashed_passsword = password_hash($new_password, PASSWORD_DEFAULT);
+    $stmt = $pdo->prepare("UPDATE users SET password_hash = :password WHERE id = :user_id");
+    $stmt->execute([
+        ":password" => $hashed_passsword,
+        ":user_id" => $user_id
+    ]);
+    
+    if ($stmt->rowCount() > 0) {
+        return ['success' => true];
+    }
+    
+    return ['success' => false, 'error' => 'Failed to update password'];
+}
 
 ?>
