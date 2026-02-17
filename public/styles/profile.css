@@ -161,6 +161,25 @@ body {
     border-left: 4px solid #2e7d32;
 }
 
+/* OAuth Info Box */
+.oauth-info-box {
+    background: #eff8fe;
+    color: #1565c0;
+    padding: 15px;
+    border-radius: 4px;
+    margin-bottom: 20px;
+    border: 2px solid #1565c0;
+}
+
+.oauth-info-box strong {
+    display: block;
+    margin-bottom: 5px;
+}
+
+.oauth-info-box p {
+    margin: 5px 0 0 0;
+}
+
 /* Form Styles */
 form {
     display: none;
@@ -300,26 +319,43 @@ button[type="submit"]:active {
 
 .account-info-title {
     color: #666;
-    font-size: 0.9rem;
+    font-size: 1.1rem;
     margin-bottom: 15px;
-    font-weight: 500;
+    font-weight: 600;
+    margin-top: 0;
 }
 
-.account-info p {
+.info-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.info-table th,
+.info-table td {
+    padding: 12px 8px;
+    text-align: left;
+    border-bottom: 1px solid #e0e0e0;
+}
+
+.info-table th {
+    color: #5c3b1e;
+    font-weight: 600;
+    width: 40%;
+    font-size: 0.9rem;
+}
+
+.info-table td {
     color: #333;
     font-size: 0.95rem;
-    margin-bottom: 10px;
-    line-height: 1.5;
 }
 
-.account-info p strong {
-    color: #5c3b1e;
+.info-table tr:last-child th,
+.info-table tr:last-child td {
+    border-bottom: none;
 }
 
 .admin-badge {
     color: #0d47a1;
-    font-size: 0.95rem;
-    margin-top: 8px;
     display: flex;
     align-items: center;
     gap: 6px;

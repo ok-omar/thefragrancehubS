@@ -29,10 +29,17 @@
   <main class="auth-box">
     <h2>Profile Settings</h2>
     
-    <div class="tabs" role="tablist" aria-label="Profile settings options">
-      <button type="button" class="tab <?= $activeTab === 'username' ? 'active' : '' ?>" role="tab" aria-selected="<?= $activeTab === 'username' ? 'true' : 'false' ?>" aria-controls="username-form" id="username-tab" data-target="username-form">USERNAME</button>
-      <button type="button" class="tab <?= $activeTab === 'password' ? 'active' : '' ?>" role="tab" aria-selected="<?= $activeTab === 'password' ? 'true' : 'false' ?>" aria-controls="password-form" id="password-tab" data-target="password-form">PASSWORD</button>
-    </div>
+    <?php if ($isEmailUser): ?>
+      <div class="tabs" role="tablist" aria-label="Profile settings options">
+        <button type="button" class="tab <?= $activeTab === 'username' ? 'active' : '' ?>" role="tab" aria-selected="<?= $activeTab === 'username' ? 'true' : 'false' ?>" aria-controls="username-form" id="username-tab" data-target="username-form">USERNAME</button>
+        <button type="button" class="tab <?= $activeTab === 'password' ? 'active' : '' ?>" role="tab" aria-selected="<?= $activeTab === 'password' ? 'true' : 'false' ?>" aria-controls="password-form" id="password-tab" data-target="password-form">PASSWORD</button>
+      </div>
+    <?php else: ?>
+      <div class="oauth-info-box" role="alert">
+        <strong>OAuth Account</strong>
+        <p>You signed in with <?= ucfirst(htmlspecialchars($currentUser['origin'] ?? 'OAuth')) ?>. Username and password management is handled by your <?= ucfirst(htmlspecialchars($currentUser['origin'] ?? 'OAuth')) ?> account.</p>
+      </div>
+    <?php endif; ?>
 
     <?php if (!empty($error)): ?>
       <div class="error-message" role="alert" aria-live="assertive">
@@ -46,6 +53,7 @@
       </div>
     <?php endif; ?>
 
+    <?php if ($isEmailUser): ?>
     <!-- Username Change Form -->
     <form method="POST" action="" id="username-form" role="tabpanel" aria-labelledby="username-tab" class="<?= $activeTab === 'username' ? 'active' : '' ?>">
       <input type="hidden" name="form_action" value="update_username">
@@ -108,17 +116,37 @@
 
       <button type="submit" class="btn">Update Password</button>
     </form>
+    <?php endif; ?>
 
     <div class="account-info">
-      <p class="account-info-title">Account Information</p>
-      <p><strong>Email:</strong> <?= htmlspecialchars($currentUser['email']) ?></p>
-      <?php if (isAdmin()): ?>
-        <p class="admin-badge"><strong>Role:</strong> Administrator</p>
-      <?php endif; ?>
+      <h3 class="account-info-title">Account Information</h3>
+      <table class="info-table">
+        <tbody>
+          <tr>
+            <th>Username</th>
+            <td><?= htmlspecialchars($currentUser['username']) ?></td>
+          </tr>
+          <tr>
+            <th>Email</th>
+            <td><?= htmlspecialchars($currentUser['email'] ?? 'N/A') ?></td>
+          </tr>
+          <tr>
+            <th>Login Method</th>
+            <td><?= ucfirst(htmlspecialchars($currentUser['origin'] ?? 'email')) ?></td>
+          </tr>
+          <?php if (isAdmin()): ?>
+          <tr>
+            <th>Role</th>
+            <td class="admin-badge">Administrator</td>
+          </tr>
+          <?php endif; ?>
+        </tbody>
+      </table>
     </div>
   </main>
 
 <script>
+  <?php if ($isEmailUser): ?>
   // Tab switch with ARIA updates
   const tabs = document.querySelectorAll('.tab');
   const forms = document.querySelectorAll('form');
@@ -162,6 +190,7 @@
       }
     });
   });
+  <?php endif; ?>
 </script>
 </body>
 </html>
