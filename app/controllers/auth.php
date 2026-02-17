@@ -6,11 +6,30 @@ require_once __DIR__ . '/../models/DAO/user/update.php';
 require_once __DIR__ . '/../models/DAO/user/delete.php';
 require_once __DIR__ . '/common.php';
 
+use Dotenv\Dotenv;
+require_once __DIR__ . '/../../vendor/autoload.php';
+
+// Load environment variables from project root if present
+$dotenv = Dotenv::createImmutable(dirname(__DIR__, 2));
+$dotenv->safeLoad();
+
 $tries = $_SESSION['login_tries'] ?? 0;
 
 $error = '';
 $success = '';
 $form_data = [];
+
+// Check for error messages from github auth
+if (isset($_GET['error'])) {
+    switch ($_GET['error']) {
+        case 'github_auth_failed':
+            $error = 'GitHub authentication failed. Please try again or use regular login.';
+            break;
+        default:
+            $error = 'An error occurred. Please try again.';
+            break;
+    }
+}
 
 // Function to verify reCAPTCHA
 function verifyCaptcha($response) {
@@ -181,7 +200,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $new_session_id = session_id();
                 
                 // Create user
-                $user_id = createUser($username, $email, $hashed_password, $new_session_id);
+                $user_id = createUser($username, $email, $hashed_password, $new_session_id, "email");
                 
                 if ($user_id) {
                     $_SESSION['user_id'] = $user_id;

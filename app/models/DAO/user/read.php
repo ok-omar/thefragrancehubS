@@ -73,4 +73,13 @@ function getUserByRememberToken($token) {
     
     return $stmt->fetch(PDO::FETCH_ASSOC);
 }
+
+function userExists($username){
+    global $pdo;
+    
+    $stmt = $pdo->prepare("SELECT username FROM users WHERE username = :username LIMIT 1");
+    $stmt->execute([":username" => $username]);
+    
+    return $stmt->fetch() !== false;
+}
 ?>
