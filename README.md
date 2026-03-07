@@ -1,188 +1,174 @@
-# The Fragrance Hub
+﻿# The Fragrance Hub
 
-A full-stack PHP web application for managing and browsing luxury fragrances with user authentication, CRUD operations, and data visualization.
+A full-stack PHP web application for browsing and managing luxury fragrances, featuring user authentication, OAuth login, password reset via email, CRUD operations, and data visualisation.
 
-## 🎯 Project Overview
+## âœ¨ Features
 
-The Fragrance Hub is a comprehensive fragrance catalog system that allows users to browse, manage, and analyze data from luxury brands including Chanel, Dior, Creed, Tom Ford, and more. The application features secure user authentication, full CRUD functionality, pagination, and interactive charts.
+- **Authentication**
+  - Register / login with username and password
+  - Passwords hashed with bcrypt (`password_hash`)
+  - Session ID regenerated and stored in the database on login
+  - Remember Me (30-day persistent cookie)
+  - reCAPTCHA v2 triggered after 3 failed login attempts
+  - GitHub OAuth login
+  - Google HybridAuth login
 
-## ✨ Key Features
-
-- **User Authentication System**
-  - Secure login/registration with password hashing
-  - Session management with database-backed session IDs
-  - Session expiration handling
+- **Password Reset**
+  - Sends a time-limited (30 min) reset link to the user's email
+  - Token stored and cleared in the database on use
+  - Built with PHPMailer via SMTP (Gmail)
 
 - **Fragrance Management (CRUD)**
-  - Create, Read, Update, and Delete fragrance entries
-  - Bulk import from JSON files (14 luxury brands included)
-  - Detailed fragrance attributes (name, brand, price, longevity, sillage, gender)
-  - Image management with URLs
+  - Create, read, update, and delete fragrance entries
+  - Bulk import from JSON files (14 luxury brands)
+  - Attributes: name, brand, price, longevity, sillage, gender, image URL
 
-## 🗂️ Project Structure
+- **Pagination**
+  - Configurable rows per page (8, 16, 24)
+  - Preference persisted in a 30-day cookie
+
+## ðŸ—‚ï¸ Project Structure
 
 ```
-├── index.php                    # Entry point / Router
-├── index.view.php               # Homepage
-├── app/
-│   ├── controllers/
-│   │   ├── auth.php            # User authentication & registration
-│   │   ├── fragrance.php       # Fragrance CRUD operations
-│   │   ├── charts.php          # Data visualization controller
-│   │   ├── common.php          # Shared utilities (session validation)
-│   │   ├── logout.php          # Logout handler
-│   │   ├── resetpassword.php   # Password reset logic
-│   │   └── expired.php         # Session expiration handler
-│   ├── models/
-│   │   ├── connection.php      # PDO database connection
-│   │   ├── DAO/
-│   │   │   ├── fragrance/      # Fragrance CRUD operations
-│   │   │   ├── user/           # User CRUD operations
-│   │   │   └── scripts/
-│   │   │       └── create_db.sql  # Database schema
-│   │   └── data/               # JSON files (14 brands)
-│   └── views/                  # All view templates
-└── public/
-    ├── images/                 # Image assets
-    └── styles/                 # CSS stylesheets
+â”œâ”€â”€ index.php                        # Entry point / router
+â”œâ”€â”€ index.view.php                   # Homepage view
+â”œâ”€â”€ composer.json
+â”œâ”€â”€ .env                             # Environment variables (not committed)
+â”œâ”€â”€ app/
+â”‚   â”œâ”€â”€ controllers/
+â”‚   â”‚   â”œâ”€â”€ auth.php                 # Login & registration
+â”‚   â”‚   â”œâ”€â”€ reset.php                # Password reset flow
+â”‚   â”‚   â”œâ”€â”€ charts.php               # Data visualisation
+â”‚   â”‚   â”œâ”€â”€ fragrance.php            # Fragrance detail
+â”‚   â”‚   â”œâ”€â”€ profile.php              # User profile
+â”‚   â”‚   â”œâ”€â”€ admin.php                # Admin panel
+â”‚   â”‚   â”œâ”€â”€ common.php               # Shared utilities (session checks)
+â”‚   â”‚   â”œâ”€â”€ logout.php               # Logout handler
+â”‚   â”‚   â””â”€â”€ expired.php              # Session expiry handler
+â”‚   â”œâ”€â”€ models/
+â”‚   â”‚   â”œâ”€â”€ connection.php           # PDO connection (reads from .env)
+â”‚   â”‚   â””â”€â”€ DAO/
+â”‚   â”‚       â”œâ”€â”€ fragrance/           # Fragrance CRUD queries
+â”‚   â”‚       â””â”€â”€ user/                # User CRUD queries
+â”‚   â””â”€â”€ views/                       # HTML/PHP templates
+â”œâ”€â”€ database/
+â”‚   â”œâ”€â”€ data/                        # JSON seed files (14 brands)
+â”‚   â””â”€â”€ fragrancedb.sql              # Full DB dump
+â”œâ”€â”€ lib/
+â”‚   â”œâ”€â”€ GithubOauth/                 # GitHub OAuth callback
+â”‚   â””â”€â”€ Hybridauth/                  # OAuth library
+â”œâ”€â”€ public/
+â”‚   â”œâ”€â”€ images/                      # Static images
+â”‚   â””â”€â”€ styles/                      # CSS stylesheets
+â””â”€â”€ vendor/                          # Composer dependencies
 ```
 
-## 🚀 Getting Started
+## ðŸš€ Getting Started
 
 ### Prerequisites
 
-- **XAMPP** (Apache + MySQL + PHP)
-- PHP 7.4 or higher
-- MySQL 5.7 or higher
+- XAMPP (Apache + MariaDB + PHP 8.1+)
+- [Composer](https://getcomposer.org/)
 
 ### Installation
 
 1. **Clone the repository**
    ```bash
-   git clone https://github.com/ok-omar/thefragrancehubS.git
-   cd Pt4
+   git clone <repo-url>
+   cd TheFragranceHub
    ```
 
-2. **Set up the database**
-   - Start XAMPP and ensure MySQL is running
-   - Import the SQL schema:
+2. **Install dependencies**
    ```bash
-   mysql -u root < app/models/DAO/scripts/create_db.sql
+   composer install
    ```
-   This creates:
-   - Database: `fragrancedb`
-   - Tables: `fragrances` and `users`
 
-3. **Configure database connection**
-   - Edit `app/models/connection.php` if needed
-   - Default settings:
-     - Host: `localhost`
-     - Database: `fragrancedb`
-     - User: `root`
-     - Password: *(empty)*
+3. **Configure environment variables**
 
-4. **Import fragrance data**
-   - Navigate to `http://localhost/BACKEND/Pt4/index.php`
-   - Click **"Fill Database"** to import all JSON files
-   - Data from 14 luxury brands will be imported automatically
+   Create a `.env` file at the project root:
+   ```env
+   DB_HOST=localhost
+   DB_NAME=fragrancedb
+   DB_USER=root
+   DB_PASS=
 
-5. **Create a user account**
-   - Go to the registration page
-   - Create your account with username, email, and password
-   - Login to view the fragrances with detailed information
+   APP_URL=http://localhost/TheFragranceHub
 
-## 📊 Database Schema
+   GITHUB_CLIENT_ID=your_github_client_id
+   GITHUB_CLIENT_SECRET=your_github_client_secret
 
-### `fragrances` Table
-| Column      | Type              | Description                    |
-|-------------|-------------------|--------------------------------|
-| id          | INT (PK)          | Auto-increment primary key     |
-| name        | VARCHAR(255)      | Fragrance name                 |
-| brand       | VARCHAR(100)      | Brand name                     |
-| image_url   | TEXT              | Product image URL              |
-| gender      | ENUM              | men / women / unisex           |
-| price       | DECIMAL(10,2)     | Price in currency              |
-| longevity   | VARCHAR(10)       | Fragrance longevity rating     |
-| sillage     | VARCHAR(10)       | Fragrance projection rating    |
+   MAILER_EMAIL=your_email@gmail.com
+   MAILER_PASS=your_app_password
+   MAILER_PORT=587
 
-### `users` Table
-| Column        | Type              | Description                    |
-|---------------|-------------------|--------------------------------|
-| id            | INT (PK)          | Auto-increment primary key     |
-| username      | VARCHAR(100)      | Unique username                |
-| email         | VARCHAR(255)      | Unique email address           |
-| password_hash | VARCHAR(255)      | Hashed password         |
-| session       | VARCHAR(255)      | Current session ID             |
+   RECAPTCHA_SECRET=your_recaptcha_secret_key
+   RECAPTCHA_SITEKEY=your_recaptcha_site_key
+   ```
 
-## 🎨 Features In Detail
+4. **Set up the database**
 
-### Authentication Flow
-- Passwords are hashed using `password_hash()` with bcrypt
-- Session IDs are regenerated on accessing the page, and set to your user when you login
-- Session validation occurs on protected pages
-- Expired sessions redirect to a dedicated session expiration page
+   Start XAMPP, then import the schema:
+   ```bash
+   mysql -u root < database/fragrancedb.sql
+   ```
 
-### Pagination System
-- Customizable rows per page (8, 16, 24)
-- Preferences stored in cookies for 30 days
-- Dynamic page calculation based on total records
-- Navigation controls for first, previous, next, and last pages
+5. **Import fragrance data**
 
-### CRUD Operations
-- **Create**: Add new fragrances 
-- **Read**: Browse fragrances with pagination
-- **Update**: Edit existing fragrance details
-- **Delete**: Remove fragrances from database
+   Navigate to:
+   ```
+   http://localhost/TheFragranceHub/index.php?action=filldb
+   ```
 
-### Data Import
-- Bulk import from JSON files in `app/models/data/`
-- 14 luxury brands pre-loaded
-- Randomized import order
-- Error handling with feedback
+6. **Access the app**
+   ```
+   http://localhost/TheFragranceHub
+   ```
 
-## 🔐 Security Features
+## ðŸ—„ï¸ Database Schema
 
-- SQL injection protection via PDO prepared statements
-- Password hashing with bcrypt algorithm
-- Session ID setup on authentication
+### `users`
+| Column                 | Type         | Description                        |
+|------------------------|--------------|------------------------------------|
+| id                     | INT (PK)     | Auto-increment primary key         |
+| username               | VARCHAR(100) | Unique username                    |
+| email                  | VARCHAR(255) | Unique email address               |
+| password_hash          | VARCHAR(255) | bcrypt hashed password             |
+| session                | VARCHAR(255) | Current session ID                 |
+| remember_token         | VARCHAR(255) | Remember Me token                  |
+| isAdmin                | TINYINT(1)   | Admin flag                         |
+| origin                 | VARCHAR(10)  | Registration method (email/github) |
+| reset_token            | VARCHAR(64)  | Password reset token               |
+| reset_token_expiration | DATETIME     | Token expiry (30 minutes)          |
+
+### `fragrances`
+| Column    | Type          | Description                |
+|-----------|---------------|----------------------------|
+| id        | INT (PK)      | Auto-increment primary key |
+| name      | VARCHAR(255)  | Fragrance name             |
+| brand     | VARCHAR(100)  | Brand name                 |
+| image_url | TEXT          | Product image URL          |
+| gender    | ENUM          | men / women / unisex       |
+| price     | DECIMAL(10,2) | Price                      |
+| longevity | VARCHAR(10)   | Longevity rating           |
+| sillage   | VARCHAR(10)   | Projection rating          |
+
+## ðŸ” Security
+
+- PDO prepared statements throughout (no SQL injection)
+- bcrypt password hashing
+- Session ID regenerated on login/register
 - Database-backed session validation
-- Cookie-based preferences with secure flags
+- reCAPTCHA v2 after repeated login failures
+- All credentials and secrets stored in `.env` (never hardcoded)
+- Reset tokens are single-use and expire after 30 minutes
 
-**Current Page Management**
-   - Page number is passed via URL parameter `?page-number=X`
-   - Current page is validated to stay within valid range (1 to max pages)
-   - The fragrance range is displayed by calculating the start: `$start = ($current_page - 1) * $rows_per_page` then showing the next amount: `fragrance_per_page`
+## ðŸ”§ Tech Stack
 
-**Data Retrieval**
-   - `getFragranceInRange()` fetches only the fragrances for the current page
-   - Uses `LIMIT` and `OFFSET` in SQL query for efficient pagination
+- **Backend**: PHP 8.1+, PDO
+- **Database**: MariaDB / MySQL
+- **Frontend**: HTML5, CSS3, Vanilla JS
+- **Dependencies**: Composer â€” `vlucas/phpdotenv`, `phpmailer/phpmailer`, `guzzlehttp/guzzle`
+- **Architecture**: MVC
 
-**Navigation Controls** (in `charts.view.php`)
-   - **<<** First page
-   - **<** Previous page (disabled on page 1)
-   - Page counter: "X / Y"
-   - **>** Next page (disabled on last page)
-   - **>>** Last page
 
-### Example URLs
-- First page with 8 items: `charts.php?page-number=1&rows-per-page=8`
-- Second page with 16 items: `charts.php?page-number=2&rows-per-page=16`
-- Navigate to page 20: `charts .php?page-number=20`
-
-## Features
-
-- **Database Operations**: Import/clear fragrance data
-- **Pagination**: Customizable items per page (3, 5, or 10)
-- **Persistent Settings**: Cookie-based preference storage
-- **Responsive Navigation**: First, previous, next, and last page controls
-- **Brand Support**: 14 luxury fragrance brands
-- **Modern UI Design**: Gradient backgrounds, smooth animations, and clean styling
-
-## 🔧 Technology Stack
-
-- **Backend**: PHP 7.4+ with PDO
-- **Database**: MySQL with utf8mb4 encoding
-- **Frontend**: HTML5, CSS3, JavaScript
-- **Architecture**: MVC pattern
-- **Security**: Password hashing, session management, prepared statements
-
+## âœ¨ Key Features
