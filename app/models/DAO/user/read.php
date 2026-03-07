@@ -82,4 +82,13 @@ function userExists($username){
     
     return $stmt->fetch() !== false;
 }
+
+function getUserByResetToken($token) {
+    global $pdo;
+
+    $stmt = $pdo->prepare("SELECT * FROM users WHERE reset_token = :token LIMIT 1");
+    $stmt->execute([":token" => $token]);
+
+    return $stmt->fetch(PDO::FETCH_ASSOC);
+}
 ?>

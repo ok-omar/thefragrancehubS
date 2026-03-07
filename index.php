@@ -76,8 +76,8 @@ switch ($action) {
         require 'app/controllers/admin.php';
         break;
 
-    case "resetpassword":
-        require 'app/controllers/resetpassword.php';
+    case "reset":
+        require 'app/controllers/reset.php';
         break;
 
     case 'logout':

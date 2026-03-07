@@ -50,7 +50,7 @@
           </button>
         </div>
         <div id="login-extra-actions">
-          <a href="index.php?action=resetpassword">Forgot password?</a>
+          <a href="index.php?action=reset">Forgot password?</a>
           <label class="checkbox">
             <input type="checkbox" name="remember_me" id="remember-me" <?= !empty($form_data['remember_me']) ? 'checked' : '' ?>/> Remember me
           </label>

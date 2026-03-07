@@ -94,4 +94,29 @@ function updatePassword($user_id, $current_password, $new_password) {
     return ['success' => false, 'error' => 'Failed to update password'];
 }
 
+function setResetToken($email, $reset_token, $expiration_date) {
+    global $pdo;
+
+    $stmt = $pdo->prepare("UPDATE users SET reset_token = :reset_token, reset_token_expiration = :expiration_date WHERE email = :email");
+    $stmt->execute([
+        ":reset_token"   => $reset_token,
+        ":expiration_date" => $expiration_date,
+        ":email"         => $email
+    ]);
+
+    return $stmt->rowCount() > 0;
+}
+
+function updatePasswordByResetToken($token, $hashed_password) {
+    global $pdo;
+
+    $stmt = $pdo->prepare("UPDATE users SET password_hash = :password, reset_token = NULL, reset_token_expiration = NULL WHERE reset_token = :token");
+    $stmt->execute([
+        ":password" => $hashed_password,
+        ":token"    => $token
+    ]);
+
+    return $stmt->rowCount() > 0;
+}
+
 ?>
