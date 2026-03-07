@@ -7,7 +7,7 @@ require_once __DIR__ . '/app/models/DAO/fragrance/delete.php';
 $action = $_GET['action'] ?? null;
 $error = $_GET['error'] ?? null;
 $files_imported = [];
-$files_to_import = array_diff(scandir(__DIR__ . '/app/models/data/'), ['.', '..']);
+$files_to_import = array_diff(scandir(__DIR__ . '/database/data/'), ['.', '..']);
 shuffle($files_to_import);
 
 
@@ -21,7 +21,7 @@ switch ($action) {
         
         foreach ($files_to_import as $file) {
             try {
-                insertFragrancesFromJson($pdo, __DIR__ . '/app/models/data/' . $file);
+                insertFragrancesFromJson($pdo, __DIR__ . '/database/data/' . $file);
                 echo "✓ Successfully imported: {$file}<br>";
             } catch (Exception $e) {
                 echo "✗ Error importing {$file}: " . $e->getMessage() . "<br>";
@@ -72,9 +72,12 @@ switch ($action) {
     case "register":
         require 'app/controllers/auth.php';
         break;
+    case "admin":
+        require 'app/controllers/admin.php';
+        break;
 
-    case "resetpassword":
-        require 'app/controllers/resetpassword.php';
+    case "reset":
+        require 'app/controllers/reset.php';
         break;
 
     case 'logout':
@@ -84,7 +87,20 @@ switch ($action) {
     case 'session_expired':
         header('Location: app/controllers/expired.php');
         exit;
+    
+    case 'profile':
+        require 'app/controllers/profile.php';
+        break;
 
+    case 'oauth':
+        $provider = $_GET['provider'] ?? '';
+        if ($provider === 'google') {
+            header('Location: lib/Hybridauth/callback.php');
+            exit;
+        }
+        require 'index.view.php';
+        break;
+    
     default:
         require 'index.view.php';
         break;
