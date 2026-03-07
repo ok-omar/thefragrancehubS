@@ -7,7 +7,7 @@ require_once __DIR__ . '/app/models/DAO/fragrance/delete.php';
 $action = $_GET['action'] ?? null;
 $error = $_GET['error'] ?? null;
 $files_imported = [];
-$files_to_import = array_diff(scandir(__DIR__ . '/app/models/data/'), ['.', '..']);
+$files_to_import = array_diff(scandir(__DIR__ . '/database/data/'), ['.', '..']);
 shuffle($files_to_import);
 
 
@@ -21,7 +21,7 @@ switch ($action) {
         
         foreach ($files_to_import as $file) {
             try {
-                insertFragrancesFromJson($pdo, __DIR__ . '/app/models/data/' . $file);
+                insertFragrancesFromJson($pdo, __DIR__ . '/database/data/' . $file);
                 echo "✓ Successfully imported: {$file}<br>";
             } catch (Exception $e) {
                 echo "✗ Error importing {$file}: " . $e->getMessage() . "<br>";
