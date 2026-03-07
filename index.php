@@ -91,6 +91,15 @@ switch ($action) {
     case 'profile':
         require 'app/controllers/profile.php';
         break;
+
+    case 'oauth':
+        $provider = $_GET['provider'] ?? '';
+        if ($provider === 'google') {
+            header('Location: lib/Hybridauth/callback.php');
+            exit;
+        }
+        require 'index.view.php';
+        break;
     
     default:
         require 'index.view.php';

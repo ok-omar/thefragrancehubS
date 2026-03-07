@@ -18,6 +18,13 @@ if (isset($_GET['error'])) {
         case 'github_auth_failed':
             $error = 'GitHub authentication failed. Please try again or use regular login.';
             break;
+        case 'google_auth_failed':
+            $error = 'Google authentication failed. Please try again or use regular login.';
+            break;
+        case 'google_username_taken':
+            $takenName = $_GET['username'] ?? '';
+            $error = "The username '" . htmlspecialchars($takenName) . "' is already taken. If that's not you, try registering manually using your full email address instead.";
+            break;
         default:
             $error = 'An error occurred. Please try again.';
             break;
