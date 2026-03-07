@@ -6,13 +6,6 @@ require_once __DIR__ . '/../models/DAO/user/update.php';
 require_once __DIR__ . '/../models/DAO/user/delete.php';
 require_once __DIR__ . '/common.php';
 
-use Dotenv\Dotenv;
-require_once __DIR__ . '/../../vendor/autoload.php';
-
-// Load environment variables from project root if present
-$dotenv = Dotenv::createImmutable(dirname(__DIR__, 2));
-$dotenv->safeLoad();
-
 $tries = $_SESSION['login_tries'] ?? 0;
 
 $error = '';
@@ -33,7 +26,7 @@ if (isset($_GET['error'])) {
 
 // Function to verify reCAPTCHA
 function verifyCaptcha($response) {
-    $secretKey = "6Lc8VkgsAAAAACch7AcLbRrrBjA-a2M4xD-xTY8X"; 
+    $secretKey = $_ENV['RECAPTCHA_SECRET'];
     $verifyURL = 'https://www.google.com/recaptcha/api/siteverify';
     
     $data = [

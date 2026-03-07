@@ -56,7 +56,7 @@
           </label>
         </div>
         <?php if (isset($_SESSION['login_tries']) && $_SESSION['login_tries'] >= 3): ?>
-            <div class="g-recaptcha" data-sitekey="6Lc8VkgsAAAAAOfWrWsJbiPyDuMpD1uV5Zhz04oZ"></div>
+            <div class="g-recaptcha" data-sitekey="<?= htmlspecialchars($_ENV['RECAPTCHA_SITEKEY']) ?>"></div>
         <?php endif; ?>
         <button class="btn" type="submit" style="margin-top: 30px;">LOGIN</button>
       </form>
