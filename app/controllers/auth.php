@@ -170,56 +170,61 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $form_data['email'] = $email;
         $form_data['accept_tos'] = $accept_tos;
         
-        // Inputs Validation
-        if (empty($username) || empty($email) || empty($password) || empty($repeat_password)) {
-            $error = 'Please fill in all fields';
-        } elseif ($password !== $repeat_password) {
-            $error = 'Passwords do not match';
-        } elseif (!$accept_tos) {
-            $error = 'You must accept the Terms of Service';
-        } elseif (strlen($password) < 6) {
-            $error = 'Password must be at least 6 characters';
-        } elseif (emailAlreadyExists($email)) {
-            $error = 'Email already exists. Please login instead.';
-        } elseif (usernameAlreadyExists($username)) {
-            $error = 'Username already taken. Please choose a different one.';
+        $registrationError = getRegistrationError($username, $email, $password, $repeat_password, $accept_tos);
+
+        if ($registrationError !== null) {
+            $error = $registrationError;
         } else {
-            $passwordErrors = validateStrongPassword($password);
-            if (!empty($passwordErrors)) {
-                $error = 'Password must contain ' . implode(', ', $passwordErrors);
-            } elseif (emailAlreadyExists($email)) {
-                $error = 'Email already exists. Please login instead.';
-            } elseif (usernameAlreadyExists($username)) {
-                $error = 'Username already taken. Please choose a different one.';
-            } else {
-                // Hash password
-                $hashed_password = password_hash($password, PASSWORD_DEFAULT);
-                
-                // Regenerate session ID for security
-                session_regenerate_id(true);
-                $new_session_id = session_id();
-                
-                // Create user
-                $user_id = createUser($username, $email, $hashed_password, $new_session_id, "email");
-                
-                if ($user_id) {
-                    $_SESSION['user_id'] = $user_id;
-                    $_SESSION['username'] = $username;
-                    $_SESSION['user_isAdmin'] = false;
+            $hashed_password = password_hash($password, PASSWORD_DEFAULT);
+            session_regenerate_id(true);
+            $new_session_id = session_id();
 
-                    // set the cookie to help handle the sesison expiration
-                    setcookie('NON_FRESH_SESS', '1', time() + 3600, "/");
+            $user_id = createUser($username, $email, $hashed_password, $new_session_id, "email");
 
-                    // Redirect to the charts page
-                    header("Location: index.php?action=charts");
-                    exit;
-                } else {
-                    $error = 'Registration failed. Please try again.';
-                }
+            if ($user_id) {
+                $_SESSION['user_id'] = $user_id;
+                $_SESSION['username'] = $username;
+                $_SESSION['user_isAdmin'] = false;
+
+                setcookie('NON_FRESH_SESS', '1', time() + 3600, "/");
+
+                header("Location: index.php?action=charts");
+                exit;
             }
+
+            $error = 'Registration failed. Please try again.';
         }
 
     }
+}
+
+function getRegistrationError($username, $email, $password, $repeat_password, $accept_tos) {
+    if (empty($username) || empty($email) || empty($password) || empty($repeat_password)) {
+        return 'Please fill in all fields';
+    }
+
+    if ($password !== $repeat_password) {
+        return 'Passwords do not match';
+    }
+
+    if (!$accept_tos) {
+        return 'You must accept the Terms of Service';
+    }
+
+    $passwordErrors = validateStrongPassword($password);
+    if (!empty($passwordErrors)) {
+        return 'Password must contain ' . implode(', ', $passwordErrors);
+    }
+
+    if (emailAlreadyExists($email)) {
+        return 'Email already exists. Please login instead.';
+    }
+
+    if (usernameAlreadyExists($username)) {
+        return 'Username already taken. Please choose a different one.';
+    }
+
+    return null;
 }
 
 // Function to validate strong password
