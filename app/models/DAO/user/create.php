@@ -13,7 +13,6 @@ function createUser($username, $email, $password, $session_id, $origin){
         ':session_id' => $session_id,
         ':origin' => $origin
     ]);
-    echo "user created";
     return $pdo->lastInsertId();
 }
 
