@@ -7,6 +7,9 @@ require_once __DIR__ . '/common.php';
 
 $search = false;
 
+const ALLOWED_ROWS_PER_PAGE = [8, 16, 24];
+const DEFAULT_ROWS_PER_PAGE = 8;
+
 // check if the user searched
 if (isset($_POST["search"])) {
     $search = true;
@@ -25,15 +28,8 @@ if (isset($_GET['order'])) {
 
 
 
-// Get the fragrances per page from the get request if the user changed it, else from the cookie
-if (isset($_GET['rows-per-page'])) {
-    setcookie('rows-per-page', $_GET['rows-per-page'], time() + (86400 * 30), "/");
-    $rows_per_page = $_GET['rows-per-page'];
-} elseif (isset($_COOKIE['rows-per-page'])) {
-    $rows_per_page = $_COOKIE['rows-per-page'];
-} else {
-    $rows_per_page = 8;
-}
+// Get the fragrances per page from GET if valid, otherwise from cookie/default
+$rows_per_page = resolveRowsPerPage($_GET['rows-per-page'] ?? null, $_COOKIE['rows-per-page'] ?? null);
 
 // Get current page from URL parameter if set
 $current_page = isset($_GET['page-number']) ? $_GET['page-number'] : 1;
@@ -65,6 +61,38 @@ function searchFragrances($fragrances, $search_string) {
         }
     }
     return $filteredArray;
+}
+
+function resolveRowsPerPage($rowsFromGet, $rowsFromCookie) {
+    $validatedGetRows = validateRowsPerPage($rowsFromGet);
+    if ($validatedGetRows !== null) {
+        setcookie('rows-per-page', (string)$validatedGetRows, time() + (86400 * 30), "/");
+        return $validatedGetRows;
+    }
+
+    $validatedCookieRows = validateRowsPerPage($rowsFromCookie);
+    if ($validatedCookieRows !== null) {
+        return $validatedCookieRows;
+    }
+
+    return DEFAULT_ROWS_PER_PAGE;
+}
+
+function validateRowsPerPage($rowsPerPageValue) {
+    if ($rowsPerPageValue === null || $rowsPerPageValue === '') {
+        return null;
+    }
+
+    $rowsPerPage = filter_var($rowsPerPageValue, FILTER_VALIDATE_INT);
+    if ($rowsPerPage === false) {
+        return null;
+    }
+
+    if (!in_array($rowsPerPage, ALLOWED_ROWS_PER_PAGE, true)) {
+        return null;
+    }
+
+    return $rowsPerPage;
 }
 
 require __DIR__ . '/../views/charts.view.php';
