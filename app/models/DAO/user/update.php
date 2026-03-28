@@ -110,7 +110,7 @@ function setResetToken($email, $reset_token, $expiration_date) {
 function updatePasswordByResetToken($token, $hashed_password) {
     global $pdo;
 
-    $stmt = $pdo->prepare("UPDATE users SET password_hash = :password, reset_token = NULL, reset_token_expiration = NULL WHERE reset_token = :token");
+    $stmt = $pdo->prepare("UPDATE users SET password_hash = :password, reset_token = NULL, reset_token_expiration = NULL, session = NULL, remember_token = NULL WHERE reset_token = :token");
     $stmt->execute([
         ":password" => $hashed_password,
         ":token"    => $token

@@ -35,6 +35,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $show_new_password_form = true;
         } else {
             updatePasswordByResetToken($token, password_hash($password, PASSWORD_DEFAULT));
+            clearAuthStateAfterPasswordReset();
             $success = 'Your password has been reset successfully. You can now log in.';
         }
 
@@ -104,6 +105,20 @@ function sendMail($email, $message) {
     } catch (Exception $e) {
         return false;
     }
+}
+
+function clearAuthStateAfterPasswordReset() {
+    setcookie('remember_me', '', time() - 3600, '/');
+    setcookie('remember_user', '', time() - 3600, '/');
+    setcookie('NON_FRESH_SESS', '', time() - 3600, '/');
+
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
+
+    $_SESSION = [];
+
+    session_destroy();
 }
 
 require __DIR__ . '/../views/reset.view.php';
