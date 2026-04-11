@@ -1,0 +1,121 @@
+{
+  "info": {
+    "_postman_id": "c6f2c9a6-0e1b-4b62-9d8b-8e0a3f4b1f0a",
+    "name": "The Fragrance Hub API",
+    "description": "Postman collection for fragrance  endpoints.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Get Fragrances (8)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/fragrances?page=1&limit=8&order=default",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "fragrances"
+          ],
+          "query": [
+            {
+              "key": "page",
+              "value": "1"
+            },
+            {
+              "key": "limit",
+              "value": "8"
+            },
+            {
+              "key": "order",
+              "value": "default"
+            }
+          ]
+        },
+        "description": "Returns a paginated list of fragrances as JSON."
+      },
+      "response": []
+    },
+    {
+      "name": "Get Fragrances (100)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/fragrances?page=1&limit=100&order=default",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "fragrances"
+          ],
+          "query": [
+            {
+              "key": "page",
+              "value": "1"
+            },
+            {
+              "key": "limit",
+              "value": "100"
+            },
+            {
+              "key": "order",
+              "value": "default"
+            }
+          ]
+        },
+        "description": "Returns fragrances from page 1 with limit set to 100."
+      },
+      "response": []
+    },
+    {
+      "name": "Get Fragrance By Id",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/fragrances/{{fragranceId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "fragrances",
+            "{{fragranceId}}"
+          ]
+        },
+        "description": "Returns one fragrance by id."
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost/TheFragranceHub"
+    },
+    {
+      "key": "fragranceId",
+      "value": "1022"
+    }
+  ]
+}

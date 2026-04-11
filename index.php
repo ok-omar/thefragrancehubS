@@ -92,6 +92,10 @@ switch ($action) {
         require 'app/controllers/profile.php';
         break;
 
+    case 'api':
+        require 'app/controllers/api/fragrances.php';
+        exit;
+
     case 'oauth':
         $provider = $_GET['provider'] ?? '';
         if ($provider === 'google') {

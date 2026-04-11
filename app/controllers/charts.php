@@ -10,6 +10,58 @@ $search = false;
 const ALLOWED_ROWS_PER_PAGE = [8, 16, 24];
 const DEFAULT_ROWS_PER_PAGE = 8;
 
+function renderFragranceCards(array $fragrances): string {
+    ob_start();
+    foreach ($fragrances as $fragrance):
+        ?>
+            <div class="card">
+                <div class="card-image-container">
+                    <img src="<?= htmlspecialchars($fragrance['image_url']) ?>" alt="<?= htmlspecialchars($fragrance['name']) ?>">
+                    <?php if (isLoggedIn()): ?>
+                        <div class="brand-badge-overlay"><?= htmlspecialchars($fragrance['brand']) ?></div>
+                        <div class="favorite-icon"></div>
+
+                        <a class="edit-pill" href="../../index.php?action=fragrance&id=<?= urlencode($fragrance['id']) ?>">Edit</a>
+
+                        <form method="POST" action="../../index.php?action=delete_fragrance&id=<?= urlencode($fragrance['id']) ?>" style="display:inline;" onsubmit="return confirm('Are you sure you want to delete this fragrance?');">
+                            <button type="submit" class="delete-pill" title="Delete Fragrance">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0" />
+                                </svg>
+                            </button>
+                        </form>
+                    <?php endif; ?>
+                </div>
+                <div class="card-content">
+                    <p class="card-name"><?= htmlspecialchars($fragrance['name']) ?></p>
+                    <?php if (isLoggedIn()): ?>
+                        <div class="card-details">
+                            <span class="gender-badge gender-<?= strtolower($fragrance['gender']) ?>">
+                                <?= ucfirst($fragrance['gender']) ?>
+                            </span>
+                            <?php if (!empty($fragrance['price'])): ?>
+                                <span class="price-badge">$<?= number_format($fragrance['price'], 2) ?></span>
+                            <?php endif; ?>
+                        </div>
+                        <?php if (!empty($fragrance['longevity']) || !empty($fragrance['sillage'])): ?>
+                            <div class="card-stats">
+                                <?php if (!empty($fragrance['longevity'])): ?>
+                                    <span class="stat-pill">Longevity: <?= htmlspecialchars($fragrance['longevity']) ?></span>
+                                <?php endif; ?>
+                                <?php if (!empty($fragrance['sillage'])): ?>
+                                    <span class="stat-pill">Sillage: <?= htmlspecialchars($fragrance['sillage']) ?></span>
+                                <?php endif; ?>
+                            </div>
+                        <?php endif; ?>
+                    <?php endif; ?>
+                </div>
+            </div>
+        <?php
+    endforeach;
+
+    return ob_get_clean();
+}
+
 // check if the user searched
 if (isset($_POST["search"])) {
     $search = true;
